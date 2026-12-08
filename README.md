@@ -30,3 +30,6 @@ The project uses Hibernate as the JPA provider; persistence access is written ag
 
 ## Notes
 This repository is being developed for local academic demonstration. Run the build and test it against your local MySQL/Tomcat environment before presenting it.
+
+## Build verification
+GitHub Actions runs a Maven WAR build on pushes and pull requests to `main`. A successful build confirms compilation and packaging; database and browser workflows should also be exercised with a local MySQL and Tomcat instance.
