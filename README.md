@@ -1,27 +1,22 @@
 # InvoiceEase
-
-A simple invoice and payment management web application for a small business.
+A minimalist invoice and payment management system for a small business.
 
 ## Stack
-- Java 21 and Maven WAR
-- Traditional Spring MVC (not Spring Boot)
-- JSP, JSTL, HTML, CSS and JavaScript
-- JPA with Hibernate as the persistence provider
-- MySQL and Apache Tomcat 10.1
+Java 21, Maven WAR, traditional Spring MVC (not Spring Boot), JSP/JSTL, JPA with Hibernate provider, MySQL, Apache Tomcat 10.1.
 
-## Modules
+## Planned modules
 - Owner registration and login
 - Customer management
-- Invoice creation with line items and GST
-- Full and partial payment recording
-- Dashboard and printable invoice pages
+- GST invoices with multiple line items
+- Full and partial payment tracking
+- Dashboard and printable invoices
 
 ## Local setup
 1. Install JDK 21, Maven, MySQL 8+ and Tomcat 10.1.
-2. Execute `database/schema.sql` in MySQL.
-3. Update `src/main/resources/application.properties` with your local MySQL credentials.
-4. Run `mvn clean package`.
-5. Deploy `target/InvoiceEase.war` to Tomcat's `webapps` folder.
+2. Run `database/schema.sql` in MySQL.
+3. Set credentials in `src/main/resources/application.properties`.
+4. Build with `mvn clean package`.
+5. Deploy `target/InvoiceEase.war` to Tomcat's `webapps` directory.
 6. Open `http://localhost:8080/InvoiceEase/`.
 
-The project uses Hibernate only as the JPA provider; application persistence code will use standard JPA APIs.
+Hibernate is used only as the JPA provider; application persistence uses standard JPA APIs.
