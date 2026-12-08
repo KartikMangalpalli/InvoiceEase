@@ -1,3 +1,128 @@
 package com.invoiceease.controller;
-import com.invoiceease.dao.AppDao;import com.invoiceease.model.*;import com.invoiceease.service.InvoiceService;import jakarta.servlet.http.*;import org.springframework.stereotype.Controller;import org.springframework.ui.Model;import org.springframework.web.bind.annotation.*;
-@Controller @RequestMapping("/invoices") public class InvoiceController{@org.springframework.beans.factory.annotation.Autowired AppDao dao;private final InvoiceService service;public InvoiceController(InvoiceService s){service=s;}@GetMapping public String list(HttpSession s,Model m){Object id=s.getAttribute("userId");if(id==null)return "redirect:/login";m.addAttribute("invoices",dao.list("select i from Invoice i where i.user.id=?1 order by i.id desc",Invoice.class,((Number)id).longValue()));return "invoices";}@GetMapping("/new")public String form(HttpSession s,Model m){Object id=s.getAttribute("userId");if(id==null)return "redirect:/login";m.addAttribute("customers",dao.list("select c from Customer c where c.user.id=?1 order by c.name",Customer.class,((Number)id).longValue()));return "invoice-form";}@PostMapping("/save")public String save(@RequestParam(value="customerId") Long customerId,@RequestParam(value="description") String[] description,@RequestParam(value="quantity") String[] quantity,@RequestParam(value="unitPrice") String[] unitPrice,@RequestParam(value="gstPercent", defaultValue="0") String gstPercent,@RequestParam(value="dueDate", required=false) String dueDate,@RequestParam(value="notes", required=false) String notes,HttpSession s,Model m){Object id=s.getAttribute("userId");if(id==null)return "redirect:/login";try{Invoice i=service.create(dao.find(User.class,id),customerId,description,quantity,unitPrice,gstPercent,dueDate,notes);return "redirect:/invoices/view/"+i.getId();}catch(Exception e){m.addAttribute("error",e.getMessage());m.addAttribute("customers",dao.list("select c from Customer c where c.user.id=?1",Customer.class,((Number)id).longValue()));return "invoice-form";}}@GetMapping("/view/{id}")public String view(@PathVariable(value="id") Long id,HttpSession s,Model m){Object uid=s.getAttribute("userId");if(uid==null)return "redirect:/login";Invoice i=dao.find(Invoice.class,id);if(i==null||!i.getUser().getId().equals(((Number)uid).longValue()))return "redirect:/invoices";m.addAttribute("invoice",i);return "invoice-view";}}
+
+import com.invoiceease.dao.AppDao;
+import com.invoiceease.model.Customer;
+import com.invoiceease.model.Invoice;
+import com.invoiceease.model.User;
+import com.invoiceease.service.InvoiceService;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+@RequestMapping("/invoices")
+public class InvoiceController {
+
+    @Autowired
+    private AppDao dao;
+
+    private final InvoiceService invoiceService;
+
+    public InvoiceController(InvoiceService invoiceService) {
+        this.invoiceService = invoiceService;
+    }
+
+    @GetMapping
+    public String list(HttpSession session, Model model) {
+        Object userId = session.getAttribute("userId");
+        if (userId == null) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute(
+                "invoices",
+                dao.list(
+                        "select i from Invoice i where i.user.id=?1 order by i.id desc",
+                        Invoice.class,
+                        ((Number) userId).longValue()
+                )
+        );
+        return "invoices";
+    }
+
+    @GetMapping("/new")
+    public String form(HttpSession session, Model model) {
+        Object userId = session.getAttribute("userId");
+        if (userId == null) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute(
+                "customers",
+                dao.list(
+                        "select c from Customer c where c.user.id=?1 order by c.name",
+                        Customer.class,
+                        ((Number) userId).longValue()
+                )
+        );
+        return "invoice-form";
+    }
+
+    @PostMapping("/save")
+    public String save(
+            @RequestParam("customerId") Long customerId,
+            @RequestParam("description") String[] description,
+            @RequestParam("quantity") String[] quantity,
+            @RequestParam("unitPrice") String[] unitPrice,
+            @RequestParam(value = "gstPercent", defaultValue = "0") String gstPercent,
+            @RequestParam(value = "dueDate", required = false) String dueDate,
+            @RequestParam(value = "notes", required = false) String notes,
+            HttpSession session,
+            Model model) {
+        Object userId = session.getAttribute("userId");
+        if (userId == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            Invoice invoice = invoiceService.create(
+                    dao.find(User.class, userId),
+                    customerId,
+                    description,
+                    quantity,
+                    unitPrice,
+                    gstPercent,
+                    dueDate,
+                    notes
+            );
+            return "redirect:/invoices/view/" + invoice.getId();
+        } catch (Exception exception) {
+            model.addAttribute("error", exception.getMessage());
+            model.addAttribute(
+                    "customers",
+                    dao.list(
+                            "select c from Customer c where c.user.id=?1",
+                            Customer.class,
+                            ((Number) userId).longValue()
+                    )
+            );
+            return "invoice-form";
+        }
+    }
+
+    @GetMapping("/view/{id}")
+    public String view(
+            @PathVariable("id") Long id,
+            HttpSession session,
+            Model model) {
+        Object userId = session.getAttribute("userId");
+        if (userId == null) {
+            return "redirect:/login";
+        }
+
+        Invoice invoice = dao.find(Invoice.class, id);
+        if (invoice == null
+                || !invoice.getUser().getId().equals(((Number) userId).longValue())) {
+            return "redirect:/invoices";
+        }
+
+        model.addAttribute("invoice", invoice);
+        return "invoice-view";
+    }
+}
