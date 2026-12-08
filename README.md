@@ -1,22 +1,32 @@
 # InvoiceEase
 A minimalist invoice and payment management system for a small business.
 
-## Stack
-Java 21, Maven WAR, traditional Spring MVC (not Spring Boot), JSP/JSTL, JPA with Hibernate provider, MySQL, Apache Tomcat 10.1.
+## Technology stack
+- Java 21 and Maven
+- Traditional Spring MVC (not Spring Boot)
+- Servlets, JSP and JSTL
+- JPA with Hibernate as the persistence provider
+- MySQL 8+
+- Apache Tomcat 10.1
 
-## Planned modules
-- Owner registration and login
-- Customer management
-- GST invoices with multiple line items
-- Full and partial payment tracking
-- Dashboard and printable invoices
+## Features
+- Owner registration and login with BCrypt password hashing
+- Customer directory with add and delete operations (customers linked to invoices cannot be deleted)
+- Invoice creation with multiple line items, GST calculation and due dates
+- Invoice detail page with browser print / Save as PDF
+- Full and partial payment recording with overpayment validation
+- Dashboard showing customer count, invoice count and outstanding amount
+- Per-account data filtering for customer and invoice records
 
-## Local setup
-1. Install JDK 21, Maven, MySQL 8+ and Tomcat 10.1.
-2. Run `database/schema.sql` in MySQL.
-3. Set credentials in `src/main/resources/application.properties`.
-4. Build with `mvn clean package`.
-5. Deploy `target/InvoiceEase.war` to Tomcat's `webapps` directory.
+## Run locally
+1. Install JDK 21, Maven, MySQL 8+ and Apache Tomcat 10.1.
+2. Execute `database/schema.sql` in MySQL.
+3. Update `db.username` and `db.password` in `src/main/resources/application.properties`.
+4. From the project root, run `mvn clean package`.
+5. Copy `target/InvoiceEase.war` into Tomcat's `webapps` folder and start Tomcat.
 6. Open `http://localhost:8080/InvoiceEase/`.
 
-Hibernate is used only as the JPA provider; application persistence uses standard JPA APIs.
+The project uses Hibernate as the JPA provider; persistence access is written against standard JPA APIs. No cloud service or payment gateway is required.
+
+## Notes
+This repository is being developed for local academic demonstration. Run the build and test it against your local MySQL/Tomcat environment before presenting it.
