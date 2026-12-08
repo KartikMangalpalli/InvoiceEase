@@ -5,7 +5,7 @@ public class Invoice {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
  @ManyToOne(optional=false) @JoinColumn(name="user_id") private User user;
  @ManyToOne(optional=false) @JoinColumn(name="customer_id") private Customer customer;
- @Column(name="invoice_number",nullable=false) private String invoiceNumber;
+ @Column(name="invoice_number",nullable=false,length=40) private String invoiceNumber;
  @Column(name="issue_date",nullable=false) private LocalDate issueDate;
  @Column(name="due_date") private LocalDate dueDate;
  @Column(nullable=false,precision=12,scale=2) private BigDecimal subtotal=BigDecimal.ZERO;
